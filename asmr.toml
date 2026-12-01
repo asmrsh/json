@@ -1,14 +1,14 @@
 [package]
-name = "asm-json"
-version = "0.1.0"
+name = "json"
+version = "0.2.0"
 kind = "lib"
 arch = ["x86_64"]
 os = ["linux"]
 abi = "sysv"
 assembler = "gas"
-symbol_prefix = "asm_json_"
+symbol_prefix = "json_"
 description = "Minimal JSON & NDJSON scanner in pure x86_64 Linux GAS assembly (zero libc)"
-repository = "https://github.com/asmrsh/asm-json"
+repository = "https://github.com/asmrsh/json"
 license = "MIT"
 
 [dependencies]

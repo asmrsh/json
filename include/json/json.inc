@@ -1,8 +1,8 @@
-# asm-json/json.inc — Minimal pure x86_64 GAS JSON & NDJSON scanner for asmr-index
-# Namespace prefix: asm_json_
+# json/json.inc — Minimal pure x86_64 GAS JSON & NDJSON scanner for asmr-index
+# Namespace prefix: json_
 
-.ifndef ASM_JSON_INC
-.equ ASM_JSON_INC, 1
+.ifndef JSON_INC
+.equ JSON_INC, 1
 
 # Find `"key": "value"` in a JSON object slice [rdi .. rdi+rsi)
 # rdi = const char *json
@@ -11,9 +11,9 @@
 # rcx = char *out_buf
 # r8  = size_t out_cap
 # -> rax = 1 if found else 0
-.section .text.asm_json_get_str,"axG",@progbits,asm_json_get_str,comdat
-.globl asm_json_get_str
-asm_json_get_str:
+.section .text.json_get_str,"axG",@progbits,json_get_str,comdat
+.globl json_get_str
+json_get_str:
     pushq %rbx
     pushq %r12
     pushq %r13
@@ -139,9 +139,9 @@ asm_json_get_str:
 # Return the last non-empty NDJSON line (for sparse index shards)
 # rdi = const char *ndjson, rsi = size_t len, rdx = size_t *out_len
 # -> rax = ptr to start of last non-empty line (or 0 if empty)
-.section .text.asm_json_last_line,"axG",@progbits,asm_json_last_line,comdat
-.globl asm_json_last_line
-asm_json_last_line:
+.section .text.json_last_line,"axG",@progbits,json_last_line,comdat
+.globl json_last_line
+json_last_line:
     movq  %rsi, %rcx
     # Trim trailing whitespace/newlines
 1:
