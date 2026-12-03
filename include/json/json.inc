@@ -3,6 +3,7 @@
 
 .ifndef JSON_INC
 .equ JSON_INC, 1
+.include "gas-macros/branch.inc"
 
 .include "gas-macros/elf.inc"
 
@@ -60,14 +61,7 @@ json_get_str:
     cmpq   %r13, %rdi
     jge    .Ljson_nf
     movzbl (%rdi), %eax
-    cmpl   $' ', %eax
-    je     221f
-    cmpl   $'\t', %eax
-    je     221f
-    cmpl   $'\n', %eax
-    je     221f
-    cmpl   $'\r', %eax
-    je     221f
+    gas_je_any l, %eax, 221f, $' ', $'\t', $'\n', $'\r'
     jmp    23f
 221:
     incq   %rdi
@@ -81,14 +75,7 @@ json_get_str:
     cmpq   %r13, %rdi
     jge    .Ljson_nf
     movzbl (%rdi), %eax
-    cmpl   $' ', %eax
-    je     241f
-    cmpl   $'\t', %eax
-    je     241f
-    cmpl   $'\n', %eax
-    je     241f
-    cmpl   $'\r', %eax
-    je     241f
+    gas_je_any l, %eax, 241f, $' ', $'\t', $'\n', $'\r'
     jmp    25f
 241:
     incq   %rdi
@@ -150,14 +137,7 @@ json_last_line:
     testq %rcx, %rcx
     jz    3f
     movzbl -1(%rdi,%rcx,1), %eax
-    cmpl  $'\n', %eax
-    je    11f
-    cmpl  $'\r', %eax
-    je    11f
-    cmpl  $' ', %eax
-    je    11f
-    cmpl  $'\t', %eax
-    je    11f
+    gas_je_any l, %eax, 11f, $'\n', $'\r', $' ', $'\t'
     jmp   2f
 11:
     decq  %rcx
