@@ -58,7 +58,7 @@ json_get_str:
     cmpq   %r13, %rdi
     jge    .Ljson_nf
     movzbl (%rdi), %eax
-    gas_je_any l, %eax, 221f, $' ', $'\t', $'\n', $'\r'
+    gas_je_json_space l, %eax, 221f
     jmp    23f
 221:
     incq   %rdi
@@ -72,7 +72,7 @@ json_get_str:
     cmpq   %r13, %rdi
     jge    .Ljson_nf
     movzbl (%rdi), %eax
-    gas_je_any l, %eax, 241f, $' ', $'\t', $'\n', $'\r'
+    gas_je_json_space l, %eax, 241f
     jmp    25f
 241:
     incq   %rdi

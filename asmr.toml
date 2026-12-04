@@ -12,7 +12,7 @@ repository = "https://github.com/asmrsh/json"
 license = "MIT"
 
 [dependencies]
-gas-macros = "^0.1.6"
+gas-macros = "^0.1.9"
 
 [reuse]
 bundle = true
