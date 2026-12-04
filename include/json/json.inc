@@ -69,16 +69,13 @@ json_get_str:
     cmpb   $'"', (%rdi)
     jne    19f
     incq   %rdi
-    # Skip whitespace before ':'
-    json_skip_whitespace_at .Ljson_nf
-    cmpl   $':', %eax
-    jne    19f
-    incq   %rdi
-    # Skip whitespace after ':'
-    json_skip_whitespace_at .Ljson_nf
-    cmpl   $'"', %eax
-    jne    19f
-    incq   %rdi
+    # Consume ':' and the opening quote, allowing whitespace before either.
+    .irp delimiter, ':', '"'
+        json_skip_whitespace_at .Ljson_nf
+        cmpl   $\delimiter, %eax
+        jne    19f
+        incq   %rdi
+    .endr
     xorq   %rcx, %rcx
     leaq   -1(%rbx), %rdx
 26:
