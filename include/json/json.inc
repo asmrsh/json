@@ -3,6 +3,7 @@
 
 .ifndef JSON_INC
 .equ JSON_INC, 1
+.include "gas-macros/stack.inc"
 .include "gas-macros/branch.inc"
 
 .include "gas-macros/elf.inc"
@@ -17,11 +18,7 @@
 .gas_comdat json_get_str
 .globl json_get_str
 json_get_str:
-    pushq %rbx
-    pushq %r12
-    pushq %r13
-    pushq %r14
-    pushq %r15
+    gas_push rbx, r12, r13, r14, r15
 
     movq  %rdi, %r12         # cur
     leaq  (%rdi,%rsi,1), %r13 # end
@@ -118,11 +115,7 @@ json_get_str:
 .Ljson_nf:
     xorl   %eax, %eax
 .Ljson_done:
-    popq   %r15
-    popq   %r14
-    popq   %r13
-    popq   %r12
-    popq   %rbx
+    gas_pop r15, r14, r13, r12, rbx
     ret
 
 # Return the last non-empty NDJSON line (for sparse index shards)
