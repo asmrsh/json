@@ -8,6 +8,24 @@
 
 .include "gas-macros/elf.inc"
 
+.macro json_peek_or end
+    cmpq   %r13, %rdi
+    jge    \end
+    movzbl (%rdi), %eax
+.endm
+
+# Advance rdi until eax holds the first non-whitespace byte.
+.macro json_skip_whitespace_at end
+.Ljson_ws_\@:
+    json_peek_or \end
+    gas_je_json_space l, %eax, .Ljson_ws_next_\@
+    jmp    .Ljson_ws_done_\@
+.Ljson_ws_next_\@:
+    incq   %rdi
+    jmp    .Ljson_ws_\@
+.Ljson_ws_done_\@:
+.endm
+
 # Find `"key": "value"` in a JSON object slice [rdi .. rdi+rsi)
 # rdi = const char *json
 # rsi = size_t json_len
@@ -39,9 +57,7 @@ json_get_str:
     movzbl (%rsi), %ecx
     testl  %ecx, %ecx
     jz     21f
-    cmpq   %r13, %rdi
-    jge    .Ljson_nf
-    movzbl (%rdi), %eax
+    json_peek_or .Ljson_nf
     cmpl   %ecx, %eax
     jne    19f
     incq   %rdi
@@ -54,47 +70,25 @@ json_get_str:
     jne    19f
     incq   %rdi
     # Skip whitespace before ':'
-22:
-    cmpq   %r13, %rdi
-    jge    .Ljson_nf
-    movzbl (%rdi), %eax
-    gas_je_json_space l, %eax, 221f
-    jmp    23f
-221:
-    incq   %rdi
-    jmp    22b
-23:
+    json_skip_whitespace_at .Ljson_nf
     cmpl   $':', %eax
     jne    19f
     incq   %rdi
     # Skip whitespace after ':'
-24:
-    cmpq   %r13, %rdi
-    jge    .Ljson_nf
-    movzbl (%rdi), %eax
-    gas_je_json_space l, %eax, 241f
-    jmp    25f
-241:
-    incq   %rdi
-    jmp    24b
-25:
+    json_skip_whitespace_at .Ljson_nf
     cmpl   $'"', %eax
     jne    19f
     incq   %rdi
     xorq   %rcx, %rcx
     leaq   -1(%rbx), %rdx
 26:
-    cmpq   %r13, %rdi
-    jge    27f
-    movzbl (%rdi), %eax
+    json_peek_or 27f
     cmpl   $'"', %eax
     je     27f
     cmpl   $'\\', %eax
     jne    261f
     incq   %rdi
-    cmpq   %r13, %rdi
-    jge    27f
-    movzbl (%rdi), %eax
+    json_peek_or 27f
 261:
     cmpq   %rdx, %rcx
     jge    262f
@@ -117,6 +111,9 @@ json_get_str:
 .Ljson_done:
     gas_pop r15, r14, r13, r12, rbx
     ret
+
+.purgem json_skip_whitespace_at
+.purgem json_peek_or
 
 # Return the last non-empty NDJSON line (for sparse index shards)
 # rdi = const char *ndjson, rsi = size_t len, rdx = size_t *out_len
