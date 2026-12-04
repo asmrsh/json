@@ -12,7 +12,14 @@ repository = "https://github.com/asmrsh/json"
 license = "MIT"
 
 [dependencies]
-gas-macros = "^0.1.9"
+
+[release.dependencies]
+gas-macros = "0.1.9"
 
 [reuse]
 bundle = true
+
+[reuse.includes]
+"gas-macros/branch.inc" = ["gas_je_any", "gas_je_json_space"]
+"gas-macros/elf.inc" = [".gas_comdat"]
+"gas-macros/stack.inc" = ["gas_push", "gas_pop"]
