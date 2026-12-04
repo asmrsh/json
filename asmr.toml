@@ -17,6 +17,7 @@ license = "MIT"
 gas-macros = "0.1.9"
 
 [reuse]
+code_fingerprints = true
 bundle = true
 
 [reuse.includes]
