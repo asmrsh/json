@@ -8,22 +8,26 @@
 
 .include "gas-macros/elf.inc"
 
-.macro json_peek_or end
-    cmpq   %r13, %rdi
+.macro json_check_end cursor, end
+    cmpq   %r13, \cursor
     jge    \end
+.endm
+
+.macro json_peek_or end
+    json_check_end %rdi, \end
     movzbl (%rdi), %eax
 .endm
 
 # Advance rdi until eax holds the first non-whitespace byte.
 .macro json_skip_whitespace_at end
-.Ljson_ws_\@:
+51:
     json_peek_or \end
-    gas_je_json_space l, %eax, .Ljson_ws_next_\@
-    jmp    .Ljson_ws_done_\@
-.Ljson_ws_next_\@:
+    gas_je_json_space l, %eax, 52f
+    jmp    53f
+52:
     incq   %rdi
-    jmp    .Ljson_ws_\@
-.Ljson_ws_done_\@:
+    jmp    51b
+53:
 .endm
 
 # Find `"key": "value"` in a JSON object slice [rdi .. rdi+rsi)
@@ -45,8 +49,7 @@ json_get_str:
     movq  %r8,  %rbx         # out_cap
 
 1:
-    cmpq  %r13, %r12
-    jge   .Ljson_nf
+    json_check_end %r12, .Ljson_nf
     cmpb  $'"', (%r12)
     jne   19f
     incq  %r12
@@ -64,8 +67,7 @@ json_get_str:
     incq   %rsi
     jmp    2b
 21:
-    cmpq   %r13, %rdi
-    jge    .Ljson_nf
+    json_check_end %rdi, .Ljson_nf
     cmpb   $'"', (%rdi)
     jne    19f
     incq   %rdi
@@ -111,6 +113,7 @@ json_get_str:
 
 .purgem json_skip_whitespace_at
 .purgem json_peek_or
+.purgem json_check_end
 
 # Return the last non-empty NDJSON line (for sparse index shards)
 # rdi = const char *ndjson, rsi = size_t len, rdx = size_t *out_len
@@ -124,7 +127,7 @@ json_last_line:
     testq %rcx, %rcx
     jz    3f
     movzbl -1(%rdi,%rcx,1), %eax
-    gas_je_any l, %eax, 11f, $'\n', $'\r', $' ', $'\t'
+    gas_je_json_space l, %eax, 11f
     jmp   2f
 11:
     decq  %rcx

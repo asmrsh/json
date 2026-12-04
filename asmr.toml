@@ -21,6 +21,6 @@ code_fingerprints = true
 bundle = true
 
 [reuse.includes]
-"gas-macros/branch.inc" = ["gas_je_any", "gas_je_json_space"]
+"gas-macros/branch.inc" = ["gas_je_json_space"]
 "gas-macros/elf.inc" = [".gas_comdat"]
 "gas-macros/stack.inc" = ["gas_push", "gas_pop"]
