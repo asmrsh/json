@@ -30,6 +30,8 @@
 53:
 .endm
 
+.globl json_get_str, json_last_line
+
 # Find `"key": "value"` in a JSON object slice [rdi .. rdi+rsi)
 # rdi = const char *json
 # rsi = size_t json_len
@@ -38,7 +40,6 @@
 # r8  = size_t out_cap
 # -> rax = 1 if found else 0
 .gas_comdat json_get_str
-.globl json_get_str
 json_get_str:
     gas_push rbx, r12, r13, r14, r15
 
@@ -119,7 +120,6 @@ json_get_str:
 # rdi = const char *ndjson, rsi = size_t len, rdx = size_t *out_len
 # -> rax = ptr to start of last non-empty line (or 0 if empty)
 .gas_comdat json_last_line
-.globl json_last_line
 json_last_line:
     movq  %rsi, %rcx
     # Trim trailing whitespace/newlines
